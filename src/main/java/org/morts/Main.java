@@ -36,7 +36,7 @@ public class Main {
 //        }
 
         PlayerBattedBallDataLambda playerBattedBallDataLambda = new PlayerBattedBallDataLambda();
-        var playerBattedBallDataDTO = playerBattedBallDataLambda.getPlayerBattedBallData(2);
+        var playerBattedBallDataDTO = playerBattedBallDataLambda.getPlayerBattedBallData(2, null);
         System.out.println(playerBattedBallDataDTO.toString());
     }
 }
