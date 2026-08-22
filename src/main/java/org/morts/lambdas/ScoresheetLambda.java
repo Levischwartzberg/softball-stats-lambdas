@@ -9,6 +9,7 @@ import org.morts.dto.*;
 import org.morts.enumeration.LaunchAngleENUM;
 import org.morts.enumeration.RegionENUM;
 import org.morts.enumeration.ResultENUM;
+import org.morts.util.S3PresignUtil;
 
 import java.sql.*;
 import java.util.*;
@@ -18,6 +19,12 @@ public class ScoresheetLambda implements RequestHandler<APIGatewayProxyRequestEv
     String dbUrl = System.getenv("DB_URL");
     String dbUser = System.getenv("DB_USER");
     String dbPassword = System.getenv("DB_PASSWORD");
+    String videoBucketName = System.getenv("VIDEO_BUCKET_NAME");
+    String awsRegion = System.getenv("REGION");
+    String videoKeyPrefix = System.getenv("VIDEO_KEY_PREFIX");
+    Integer videoUrlTtlSeconds = Optional.ofNullable(System.getenv("VIDEO_URL_TTL_SECONDS"))
+            .map(Integer::valueOf)
+            .orElse(3600);
 
     @Override
     public APIGatewayProxyResponseEvent handleRequest(APIGatewayProxyRequestEvent event, Context context) {
@@ -122,6 +129,8 @@ public class ScoresheetLambda implements RequestHandler<APIGatewayProxyRequestEv
         Boolean homerun = rs.getBoolean("homerun");
         Boolean walk = rs.getBoolean("walk");
         Boolean skip = rs.getString("scoring").equals("Skip");
+        String videoKey = rs.getString("video_key");
+        String videoUrl = buildVideoUrl(videoKey);
 
         ResultENUM result;
 
@@ -158,6 +167,7 @@ public class ScoresheetLambda implements RequestHandler<APIGatewayProxyRequestEv
                 .region(RegionENUM.fromString(rs.getString("region")))
                 .launchAngle(LaunchAngleENUM.fromString(rs.getString("launch_angle")))
                 .exitVelocity(rs.getInt("exit_velocity"))
+                .videoUrl(videoUrl)
                 .baserunners(Baserunners.builder()
                         .first(rs.getInt("first_base") != 0 ?
                                 Player.builder()
@@ -207,6 +217,18 @@ public class ScoresheetLambda implements RequestHandler<APIGatewayProxyRequestEv
                                 : Set.of()
                 )
                 .build();
+    }
+
+    private String buildVideoUrl(String videoKey) {
+        if (videoKey == null || videoKey.isBlank()) {
+            return null;
+        }
+
+        if (videoKeyPrefix != null && !videoKeyPrefix.isBlank() && !videoKey.startsWith(videoKeyPrefix)) {
+            throw new IllegalArgumentException("video_key must start with configured VIDEO_KEY_PREFIX");
+        }
+
+        return S3PresignUtil.createGetUrl(videoBucketName, videoKey, awsRegion, videoUrlTtlSeconds);
     }
 
     private Optional<Player> getOptionalAdditionalPlayerScored(ResultSet rs) throws SQLException {
