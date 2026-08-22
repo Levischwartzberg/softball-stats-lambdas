@@ -30,6 +30,7 @@ public class AtBatDTO {
     private LaunchAngleENUM launchAngle;
     private Integer exitVelocity;
     private String ballsAndStrikes;
+    private String videoUrl;
     private Set<Player> outs;
     private Set<Player> runs;
 

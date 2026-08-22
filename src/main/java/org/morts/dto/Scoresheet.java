@@ -1,6 +1,7 @@
 package org.morts.dto;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import lombok.Builder;
 import lombok.Value;
 
@@ -14,7 +15,7 @@ public class Scoresheet {
 
     @Override
     public String toString() {
-        Gson gson = new Gson();
+        Gson gson = new GsonBuilder().disableHtmlEscaping().create();
         return gson.toJson(this);
     }
 }
