@@ -7,14 +7,11 @@ import java.util.List;
 
 public class LogisticRegression
 {
-    private static double sigmoid(double z)
-    {
+    private static double sigmoid(double z) {
         return 1.0 / (1.0 + Math.exp(-z));
     }
 
-    public static LogisticCoefficients fit(
-            List<Observation> observations)
-    {
+    public static LogisticCoefficients fit(List<Observation> observations) {
         double beta0 = 0.0;
         double beta1 = 0.0;
 
@@ -54,10 +51,7 @@ public class LogisticRegression
         );
     }
 
-    public static double predict(
-            double runDiff,
-            LogisticCoefficients coefficients)
-    {
+    public static double predict(double runDiff, LogisticCoefficients coefficients) {
         double z =
                 coefficients.beta0() +
                         coefficients.beta1() * runDiff;

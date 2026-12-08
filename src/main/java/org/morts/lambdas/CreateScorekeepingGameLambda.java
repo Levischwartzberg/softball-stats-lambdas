@@ -50,7 +50,7 @@ public class CreateScorekeepingGameLambda implements RequestHandler<APIGatewayPr
             return new APIGatewayProxyResponseEvent()
                     .withStatusCode(201)
                     .withBody(objectMapper.writeValueAsString(Map.of(
-                            "message", "player created successfully",
+                            "message", "game created successfully",
                             "createdGameInfo", createdGameInfoDTO
                     )))
                     .withHeaders(Map.of("Content-Type", "application/json"));

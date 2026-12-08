@@ -23,6 +23,7 @@ public class Statline {
     private double slg;
     private double ops;
     private Integer wrcPlus;
+    private Double wpa;
 
     @Override
     public String toString() {

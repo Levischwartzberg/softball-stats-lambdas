@@ -48,8 +48,8 @@ public class BoxscoreLambda implements RequestHandler<APIGatewayProxyRequestEven
     public Boxscore getBoxscore(Integer gameInfoId) throws SQLException, ClassNotFoundException {
         Class.forName("com.mysql.cj.jdbc.Driver");
         Connection connection = DriverManager.getConnection(this.dbUrl, this.dbUser, this.dbPassword);
-        PreparedStatement preparedStatement = connection.prepareStatement("select at_bats_with_rbi.player_id as player_id, at_bats_with_rbi.first_name, at_bats_with_rbi.last_name, sum(at_bats_with_rbi.ab) as at_bats, sum(at_bats_with_rbi.hit) as hits, sum(at_bats_with_rbi.single) as singles, sum(at_bats_with_rbi.`double`) as doubles, sum(at_bats_with_rbi.triple) as triples, sum(at_bats_with_rbi.homerun) as homeruns, sum(at_bats_with_rbi.walk) as walks, sum(at_bats_with_rbi.rbi) as rbi, runs\n" +
-                "from (select p.first_name, p.last_name, ab, hit, single, `double`, triple, homerun, walk, at_bats.player_id, abr.rbi as rbi from at_bats\n" +
+        PreparedStatement preparedStatement = connection.prepareStatement("select at_bats_with_rbi.player_id as player_id, at_bats_with_rbi.first_name, at_bats_with_rbi.last_name, sum(at_bats_with_rbi.ab) as at_bats, sum(at_bats_with_rbi.hit) as hits, sum(at_bats_with_rbi.single) as singles, sum(at_bats_with_rbi.`double`) as doubles, sum(at_bats_with_rbi.triple) as triples, sum(at_bats_with_rbi.homerun) as homeruns, sum(at_bats_with_rbi.walk) as walks, sum(at_bats_with_rbi.rbi) as rbi, runs, sum(at_bats_with_rbi.wpa) as wpa\n" +
+                "from (select p.first_name, p.last_name, ab, hit, single, `double`, triple, homerun, walk, at_bats.player_id, abr.rbi as rbi, wpa from at_bats\n" +
                 "left join innings i on at_bats.inning_id = i.inning_id\n" +
                 "left join players p on at_bats.player_id = p.player_id\n" +
                 "left join (select count(*) as rbi, at_bat_id from at_bat_runs group by at_bat_id) abr on at_bats.at_bat_id = abr.at_bat_id\n" +
@@ -76,6 +76,7 @@ public class BoxscoreLambda implements RequestHandler<APIGatewayProxyRequestEven
             int homeruns = boxscoreRS.getInt("homeruns");
             int walks = boxscoreRS.getInt("walks");
             int atBats = boxscoreRS.getInt("at_bats");
+            double wpa = boxscoreRS.getDouble("wpa");
 
             PlayerStatline playerStatline = PlayerStatline.builder()
                     .player(
@@ -100,6 +101,7 @@ public class BoxscoreLambda implements RequestHandler<APIGatewayProxyRequestEven
                                     .obp(StatCalculatorUtil.calculateOBP(hits, atBats, walks))
                                     .slg(StatCalculatorUtil.calculateSLG(singles, doubles, triples, homeruns, atBats))
                                     .ops(StatCalculatorUtil.calculateOBP(hits, atBats, walks) + StatCalculatorUtil.calculateSLG(singles, doubles, triples, homeruns, atBats))
+                                    .wpa(wpa)
                                     .build()
                     )
                     .build();
