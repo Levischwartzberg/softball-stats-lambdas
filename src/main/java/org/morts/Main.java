@@ -1,16 +1,12 @@
 package org.morts;
 
-import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.morts.dto.Boxscore;
-import org.morts.dto.GameInfoDTO;
-import org.morts.dto.GameScorekeepingDTO;
-import org.morts.dto.Scoresheet;
-import org.morts.lambdas.*;
+import org.morts.lambdas.BoxscoreLambda;
+import org.morts.procedures.AtBatWPAGenerator;
+import org.morts.procedures.WinProbabilitySigmoidCoefficientGenerator;
 
 import java.sql.SQLException;
-import java.util.Map;
 
 public class Main {
 
@@ -35,8 +31,20 @@ public class Main {
 //            System.out.println(e.getMessage());
 //        }
 
-        PlayerBattedBallDataLambda playerBattedBallDataLambda = new PlayerBattedBallDataLambda();
-        var playerBattedBallDataDTO = playerBattedBallDataLambda.getPlayerBattedBallData(2, null);
-        System.out.println(playerBattedBallDataDTO.toString());
+//        PlayerBattedBallDataLambda playerBattedBallDataLambda = new PlayerBattedBallDataLambda();
+//        var playerBattedBallDataDTO = playerBattedBallDataLambda.getPlayerBattedBallData(2, null);
+//        System.out.println(playerBattedBallDataDTO.toString());
+
+        AtBatWPAGenerator atBatWPAGenerator = new AtBatWPAGenerator();
+        atBatWPAGenerator.regenerateWPAForAllAtBats();
+
+//        BoxscoreLambda boxscoreLambda = new BoxscoreLambda();
+//        var boxscore = boxscoreLambda.getBoxscore(422);
+//        System.out.println(boxscore.toString());
+
+
+//        ScoresheetLambda scoresheetLambda = new ScoresheetLambda();
+//        var data = scoresheetLambda.getScoresheet(422);
+//        System.out.println(data.toString());
     }
 }
